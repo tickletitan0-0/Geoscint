@@ -1,34 +1,33 @@
-import os
 import csv
-import requests
+import os
 from io import StringIO
+
+import requests
 from dotenv import load_dotenv
-from app.models.fire import Fire
+from sqlalchemy import delete, insert
+
 from app.database import SessionLocal
+from app.models.fire import Fire
 
 load_dotenv()
 API_KEY = os.getenv("FIRMS_API_KEY")
+REQUEST_TIMEOUT = (5, 60)
 
 
 class FIRMSWorker:
-
     def fetch(self):
         url = (
             f"https://firms.modaps.eosdis.nasa.gov"
             f"/api/area/csv/{API_KEY}"
             f"/MODIS_NRT/world/1"
         )
-
-        response = requests.get(url)
+        response = requests.get(url, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
-
         return response.text
 
     def transform(self, raw_csv):
-
         reader = csv.DictReader(StringIO(raw_csv))
         fires = []
-
         for row in reader:
             try:
                 fires.append({
@@ -38,58 +37,29 @@ class FIRMSWorker:
                     "brightness": float(row.get("brightness") or row.get("bright_ti4") or 0),
                     "satellite": row.get("satellite"),
                     "acquisition_date": row.get("acq_date"),
-                    "acquisition_time": row.get("acq_time")
+                    "acquisition_time": row.get("acq_time"),
                 })
-            except Exception:
+            except (KeyError, TypeError, ValueError):
                 continue
-
         return fires
 
     def store(self, fires):
         if not fires:
             print("No new data, keeping existing records.")
             return
-
-        db = SessionLocal()
-
-        try:
-            # Delete and insert in the SAME transaction (single commit at the end).
-            # Committing the delete separately would let concurrent requests see an
-            # empty table for the gap between the two commits.
-            db.query(Fire).delete(synchronize_session=False)
-
-            fire_objects = [
-                Fire(
-                    latitude=fire["latitude"],
-                    longitude=fire["longitude"],
-                    confidence=fire["confidence"],
-                    brightness=fire["brightness"],
-                    satellite=fire.get("satellite"),
-                    acquisition_date=fire.get("acquisition_date"),
-                    acquisition_time=fire.get("acquisition_time")
-                )
-                for fire in fires
-            ]
-
-            db.bulk_save_objects(fire_objects)
-            db.commit()
-
-            print(f"Inserted {len(fire_objects)} fires")
-
-        except Exception as e:
-            db.rollback()
-            print(f"Error: {e}")
-
-        finally:
-            db.close()
+        with SessionLocal.begin() as db:
+            db.execute(delete(Fire))
+            db.execute(insert(Fire), fires)
+        print(f"Inserted {len(fires)} fires")
 
     def run(self):
-        raw_data = self.fetch()
-        transformed = self.transform(raw_data)
-        print(f"Fetched {len(transformed)} fires")
-        self.store(transformed)
+        if not API_KEY:
+            print("FIRMS_API_KEY not configured, keeping existing fire records.")
+            return
+        fires = self.transform(self.fetch())
+        print(f"Fetched {len(fires)} fires")
+        self.store(fires)
 
 
 if __name__ == "__main__":
-    worker = FIRMSWorker()
-    worker.run()
+    FIRMSWorker().run()

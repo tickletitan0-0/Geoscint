@@ -1,26 +1,28 @@
 import requests
-from app.models.earthquake import Earthquake
+from sqlalchemy import delete, insert
+
 from app.database import SessionLocal
+from app.models.earthquake import Earthquake
+
+REQUEST_TIMEOUT = (5, 30)
 
 
 class USGSWorker:
-
     def fetch(self):
         url = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson"
-        response = requests.get(url)
+        response = requests.get(url, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         return response.json()
 
     def transform(self, data):
         earthquakes = []
         for feature in data.get("features", []):
-            props = feature.get("properties", {})
-            coords = feature.get("geometry", {}).get("coordinates", [])
-
-            if len(coords) < 3:
-                continue
-
             try:
+                props = feature.get("properties") or {}
+                geometry = feature.get("geometry") or {}
+                coords = geometry.get("coordinates") or []
+                if len(coords) < 3:
+                    continue
                 earthquakes.append({
                     "magnitude": float(props.get("mag") or 0),
                     "depth": float(coords[2]),
@@ -32,55 +34,24 @@ class USGSWorker:
                     "tsunami": int(props.get("tsunami") or 0),
                     "significance": int(props.get("sig") or 0),
                 })
-            except Exception:
+            except (AttributeError, TypeError, ValueError):
                 continue
-
         return earthquakes
 
     def store(self, earthquakes):
         if not earthquakes:
-            print("No earthquake data.")
+            print("No earthquake data, keeping existing records.")
             return
-
-        db = SessionLocal()
-
-        try:
-            db.query(Earthquake).delete()
-            db.commit()
-
-            objects = [
-                Earthquake(
-                    magnitude=e["magnitude"],
-                    depth=e["depth"],
-                    latitude=e["latitude"],
-                    longitude=e["longitude"],
-                    place=e["place"],
-                    usgs_time=e["usgs_time"],
-                    usgs_id=e["usgs_id"],
-                    tsunami=e["tsunami"],
-                    significance=e["significance"],
-                )
-                for e in earthquakes
-            ]
-
-            db.bulk_save_objects(objects)
-            db.commit()
-            print(f"Inserted {len(objects)} earthquakes")
-
-        except Exception as ex:
-            db.rollback()
-            print(f"Error: {ex}")
-
-        finally:
-            db.close()
+        with SessionLocal.begin() as db:
+            db.execute(delete(Earthquake))
+            db.execute(insert(Earthquake), earthquakes)
+        print(f"Inserted {len(earthquakes)} earthquakes")
 
     def run(self):
-        data = self.fetch()
-        transformed = self.transform(data)
-        print(f"Fetched {len(transformed)} earthquakes")
-        self.store(transformed)
+        earthquakes = self.transform(self.fetch())
+        print(f"Fetched {len(earthquakes)} earthquakes")
+        self.store(earthquakes)
 
 
 if __name__ == "__main__":
-    worker = USGSWorker()
-    worker.run()
+    USGSWorker().run()

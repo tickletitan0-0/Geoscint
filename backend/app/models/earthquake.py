@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, Float, String, DateTime
+from sqlalchemy import Column, DateTime, Float, Integer, String
 from sqlalchemy.sql import func
+
 from app.database import Base
 
 
@@ -8,8 +9,7 @@ class Earthquake(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-    magnitude = Column(Float)
+    magnitude = Column(Float, index=True)
     depth = Column(Float)
     latitude = Column(Float)
     longitude = Column(Float)
