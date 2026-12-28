@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import { LocationSearch, distanceKm, SEARCH_RADIUS_KM } from "../components/FireMap";
+import ComparePlaces from "../components/ComparePlaces";
 import PlaceReport from "../components/PlaceReport";
 import { STORE, readPlaces } from "../utils/places";
 
@@ -74,6 +75,7 @@ export default function SavedPlaces() {
           </div>
           <LocationSearch onSelect={add} onClear={() => {}} activeLocation={null} placeholder="Search a place to save it…" />
           {places.length === 0 && <p>No saved places yet.</p>}
+          {places.length >= 2 && <ComparePlaces places={places} data={data} />}
           {places.map((place) => (
             <section key={`${place.lat},${place.lon}`} style={{ borderBottom: "1px solid var(--border)", padding: "16px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
