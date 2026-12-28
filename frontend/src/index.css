@@ -216,7 +216,7 @@ a {
 
 .loading-bar {
   height: 100%;
-  background: var(--accent-orange) !important;
+  background: var(--accent-orange);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -228,4 +228,8 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.dark-tiles {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.8) brightness(0.8) contrast(0.9);
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
+import { BASEMAP } from "../utils/basemap";
 import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -215,7 +216,7 @@ function AirQualityMap({ cities = [], mapRef, onSelectCity, searchedLocation = n
         maxBoundsViscosity={1.0}
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+        <TileLayer {...BASEMAP} />
         <MapRefSetter mapRef={mapRef} />
         {mode === "cluster" && <ClusterLayer cities={filteredCities} onSelectCity={onSelectCity} />}
         {mode === "heat"    && <HeatLayer    cities={filteredCities} />}

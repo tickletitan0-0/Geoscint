@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
+import { BASEMAP } from "../utils/basemap";
 import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -216,9 +217,7 @@ function EarthquakeMap({ quakes = [], mapRef, onSelectQuake, searchedLocation = 
         style={{ height: "100%", width: "100%" }}
       >
         <div className="map-visual-fallback" aria-hidden="true">Map imagery unavailable · data layers remain visible</div>
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        />
+        <TileLayer {...BASEMAP} />
         <MapControlLabels />
         <MapRefSetter mapRef={mapRef} />
         {mode === "cluster" && <ClusterLayer quakes={filteredQuakes} onSelectQuake={onSelectQuake} />}
