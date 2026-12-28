@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import api from "../services/api";
+import DataStatus from "../components/DataStatus";
 import FireMap, { LocationSearch, distanceKm, SEARCH_RADIUS_KM } from "../components/FireMap";
 import TopFires from "../components/TopFires";
 import FireDetailPanel from "../components/FireDetailPanel";
@@ -156,6 +157,8 @@ function Dashboard() {
           </div>
 
           <p className="hero-glow-subtitle">Active Fire Intelligence</p>
+
+          <DataStatus source="fires" />
 
           <div className="stats-grid">
             <div className="stat-card animate delay-2">

@@ -40,8 +40,7 @@ class USGSWorker:
 
     def store(self, earthquakes):
         if not earthquakes:
-            print("No earthquake data, keeping existing records.")
-            return
+            raise RuntimeError("No earthquake data, keeping existing records.")
         with SessionLocal.begin() as db:
             db.execute(delete(Earthquake))
             db.execute(insert(Earthquake), earthquakes)

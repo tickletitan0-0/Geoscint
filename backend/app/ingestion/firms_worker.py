@@ -45,8 +45,7 @@ class FIRMSWorker:
 
     def store(self, fires):
         if not fires:
-            print("No new data, keeping existing records.")
-            return
+            raise RuntimeError("No new data, keeping existing records.")
         with SessionLocal.begin() as db:
             db.execute(delete(Fire))
             db.execute(insert(Fire), fires)
@@ -54,8 +53,7 @@ class FIRMSWorker:
 
     def run(self):
         if not API_KEY:
-            print("FIRMS_API_KEY not configured, keeping existing fire records.")
-            return
+            raise RuntimeError("FIRMS_API_KEY not configured, keeping existing fire records.")
         fires = self.transform(self.fetch())
         print(f"Fetched {len(fires)} fires")
         self.store(fires)

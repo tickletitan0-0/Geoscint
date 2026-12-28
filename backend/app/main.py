@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app.database import Base, engine
+from app.history import router as history_router, run_tracked
 from app.ingestion.firms_worker import FIRMSWorker
 from app.ingestion.usgs_worker import USGSWorker
 from app.ingestion.waqi_worker import WAQIWorker
@@ -19,24 +20,15 @@ from app.routers.fires import router as fire_router
 
 
 def run_fire_worker():
-    try:
-        FIRMSWorker().run()
-    except Exception as error:
-        print(f"[FIRE WORKER ERROR] {error}")
+    run_tracked("fires", FIRMSWorker())
 
 
 def run_usgs_worker():
-    try:
-        USGSWorker().run()
-    except Exception as error:
-        print(f"[USGS WORKER ERROR] {error}")
+    run_tracked("earthquakes", USGSWorker())
 
 
 def run_waqi_worker():
-    try:
-        WAQIWorker().run()
-    except Exception as error:
-        print(f"[WAQI WORKER ERROR] {error}")
+    run_tracked("air-quality", WAQIWorker())
 
 
 @asynccontextmanager
@@ -75,6 +67,7 @@ app.add_middleware(
 app.include_router(fire_router)
 app.include_router(earthquake_router)
 app.include_router(air_quality_router)
+app.include_router(history_router)
 
 
 @app.get("/")

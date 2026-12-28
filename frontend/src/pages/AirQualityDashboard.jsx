@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import api from "../services/api";
+import DataStatus from "../components/DataStatus";
 import AirQualityMap from "../components/AirQualityMap";
 import AirQualityDetailPanel from "../components/AirQualityDetailPanel";
 import { TopPollutedCities, LeastPollutedCities } from "../components/AirQualityCityTables";
@@ -167,6 +168,8 @@ function AirQualityDashboard() {
           </p>
 
           {/* Stats */}
+          <DataStatus source="air-quality" />
+
           <div className="stats-grid">
             <div className="stat-card animate delay-2">
               <h2>{stats.total_stations?.toLocaleString()}</h2>

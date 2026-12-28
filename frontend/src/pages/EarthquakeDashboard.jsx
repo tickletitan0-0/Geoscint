@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import api from "../services/api";
+import DataStatus from "../components/DataStatus";
 import EarthquakeMap from "../components/EarthquakeMap";
 import TopEarthquakes from "../components/TopEarthquakes";
 import { LocationSearch } from "../components/FireMap";
@@ -148,6 +149,8 @@ function EarthquakeDashboard() {
           <p className="hero-glow-subtitle">
             Seismic Activity Intelligence
           </p>
+
+          <DataStatus source="earthquakes" />
 
           <div className="stats-grid">
             <div className="stat-card animate delay-2">

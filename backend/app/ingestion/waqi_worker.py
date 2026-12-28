@@ -83,8 +83,7 @@ class WAQIWorker:
 
     def store(self, stations):
         if not stations:
-            print("No air quality data, keeping existing records.")
-            return
+            raise RuntimeError("No air quality data, keeping existing records.")
         with SessionLocal.begin() as db:
             db.execute(delete(AirQuality))
             db.execute(insert(AirQuality), stations)
@@ -92,8 +91,7 @@ class WAQIWorker:
 
     def run(self):
         if not API_KEY:
-            print("WAQI_API_KEY not configured, keeping existing air quality records.")
-            return
+            raise RuntimeError("WAQI_API_KEY not configured, keeping existing air quality records.")
         stations = self.transform(self.fetch_bounds())
         print(f"Fetched {len(stations)} air quality stations")
         self.store(self.attach_pollutant_detail(stations))
