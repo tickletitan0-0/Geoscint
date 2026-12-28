@@ -64,6 +64,18 @@ function MapRefSetter({ mapRef }) {
   return null;
 }
 
+export function MapControlLabels() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    container.querySelector(".leaflet-control-zoom-in")?.setAttribute("aria-label", "Zoom in");
+    container.querySelector(".leaflet-control-zoom-out")?.setAttribute("aria-label", "Zoom out");
+  }, [map]);
+
+  return null;
+}
+
 function ClusterLayer({ fires, onSelectFire }) {
   const map = useMap();
 
@@ -284,11 +296,12 @@ export function LocationSearch({ onSelect, onClear, activeLocation, placeholder 
   return (
     <div className="location-search" ref={containerRef}>
       <div className="location-search-input-wrapper">
-        <span className="location-search-icon">⌖</span>
+        <span className="location-search-icon" aria-hidden="true">⌖</span>
         <input
           type="text"
           className="location-search-input"
           placeholder={placeholder}
+          aria-label={placeholder}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -298,7 +311,7 @@ export function LocationSearch({ onSelect, onClear, activeLocation, placeholder 
         />
         {loading && <span className="location-search-spinner" />}
         {!loading && (query || activeLocation) && (
-          <button className="location-search-clear" onClick={handleClear} title="Clear search">
+          <button className="location-search-clear" onClick={handleClear} title="Clear search" aria-label="Clear search">
             ✕
           </button>
         )}
@@ -327,34 +340,6 @@ const TIERS = [
   { key: "low",    label: "Lower",  color: "#ffb000", min: 330, max: 350 },
   { key: "lowest", label: "Lowest", color: "#ffe600", min: 0,   max: 330 },
 ];
-
-const filterStyle = (active, color) => ({
-  padding: "5px 12px",
-  borderRadius: "8px",
-  border: `1px solid ${active ? color : "rgba(255,255,255,0.2)"}`,
-  background: active ? `${color}33` : "rgba(180,180,180,0.1)",
-  color: active ? color : "rgba(255,255,255,0.6)",
-  fontSize: "0.75rem",
-  cursor: "pointer",
-  fontFamily: "JetBrains Mono, monospace",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
-  transition: "all 0.2s ease",
-});
-
-const modeStyle = (active) => ({
-  padding: "5px 12px",
-  borderRadius: "8px",
-  border: `1px solid ${active ? "rgba(255,107,0,0.7)" : "rgba(255,255,255,0.2)"}`,
-  background: active ? "rgba(255,107,0,0.35)" : "rgba(180,180,180,0.1)",
-  color: active ? "#ff8800" : "rgba(255,255,255,0.6)",
-  fontSize: "0.75rem",
-  cursor: "pointer",
-  fontFamily: "JetBrains Mono, monospace",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
-  transition: "all 0.2s ease",
-});
 
 function FireMap({ fires = [], mapRef, onSelectFire, searchedLocation = null }) {
 
@@ -415,36 +400,29 @@ function FireMap({ fires = [], mapRef, onSelectFire, searchedLocation = null }) 
     <div className="map-wrapper" style={{ height: "75vh" }}>
 
       <div className="map-toolbar">
-        <div style={{
-          display: "flex",
-          gap: "6px",
-          alignItems: "center",
-          background: "rgba(180,180,180,0.15)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-          border: "1px solid rgba(255,255,255,0.2)",
-          borderRadius: "12px",
-          padding: "8px 12px",
-        }}>
+        <div className="map-toolbar-bar">
           {TIERS.map(tier => (
             <button
               key={tier.key}
+              className={`map-filter-button${filters[tier.key] ? " active" : ""}`}
+              style={{ "--filter-color": tier.color }}
               onClick={() => toggleFilter(tier.key)}
-              style={filterStyle(filters[tier.key], tier.color)}
+              aria-pressed={filters[tier.key]}
             >
               {tier.label}
             </button>
           ))}
-          <div style={{ width: "1px", height: "20px", background: "rgba(255,255,255,0.15)", margin: "0 4px" }} />
-          <button onClick={() => setMode("cluster")} style={modeStyle(mode === "cluster")}>Cluster</button>
-          <button onClick={() => setMode("heat")}    style={modeStyle(mode === "heat")}>Heatmap</button>
+          <div className="map-toolbar-divider" aria-hidden="true" />
+          <button className={`map-mode-button${mode === "cluster" ? " active" : ""}`} onClick={() => setMode("cluster")} aria-pressed={mode === "cluster"}>Cluster</button>
+          <button className={`map-mode-button${mode === "heat" ? " active" : ""}`} onClick={() => setMode("heat")} aria-pressed={mode === "heat"}>Heatmap</button>
 
           {(allSatellites.length > 1 || hasConfidenceData) && (
             <>
-              <div style={{ width: "1px", height: "20px", background: "rgba(255,255,255,0.15)", margin: "0 4px" }} />
+              <div className="map-toolbar-divider" aria-hidden="true" />
               <button
+                className={`map-mode-button${showAdvanced ? " active" : ""}`}
                 onClick={() => setShowAdvanced(v => !v)}
-                style={modeStyle(showAdvanced)}
+                aria-pressed={showAdvanced}
                 title="Satellite source and confidence filters"
               >
                 Advanced {showAdvanced ? "▴" : "▾"}
@@ -462,8 +440,10 @@ function FireMap({ fires = [], mapRef, onSelectFire, searchedLocation = null }) 
                   {allSatellites.map(sat => (
                     <button
                       key={sat}
+                      className={`map-filter-button${isSatelliteActive(sat) ? " active" : ""}`}
+                      style={{ "--filter-color": "#00cfff" }}
                       onClick={() => toggleSatellite(sat)}
-                      style={filterStyle(isSatelliteActive(sat), "#00cfff")}
+                      aria-pressed={isSatelliteActive(sat)}
                     >
                       {sat}
                     </button>
@@ -484,6 +464,7 @@ function FireMap({ fires = [], mapRef, onSelectFire, searchedLocation = null }) 
                   value={minConfidence}
                   onChange={(e) => setMinConfidence(Number(e.target.value))}
                   className="advanced-filter-slider"
+                  aria-label={`Min. confidence: ${minConfidence}%`}
                 />
               </div>
             )}
@@ -499,9 +480,11 @@ function FireMap({ fires = [], mapRef, onSelectFire, searchedLocation = null }) 
         maxBoundsViscosity={1.0}
         style={{ height: "100%", width: "100%" }}
       >
+        <div className="map-visual-fallback" aria-hidden="true">Map imagery unavailable · data layers remain visible</div>
         <TileLayer
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
+        <MapControlLabels />
         <MapRefSetter mapRef={mapRef} />
         {mode === "cluster" && <ClusterLayer fires={filteredFires} onSelectFire={onSelectFire} />}
         {mode === "heat"    && <HeatLayer    fires={filteredFires} />}

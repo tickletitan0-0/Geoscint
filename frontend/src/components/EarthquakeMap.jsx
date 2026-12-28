@@ -5,7 +5,7 @@ import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import "leaflet.heat";
-import { SearchLocationLayer, distanceKm, SEARCH_RADIUS_KM } from "./FireMap";
+import { SearchLocationLayer, MapControlLabels, distanceKm, SEARCH_RADIUS_KM } from "./FireMap";
 
 const getMagColor = (mag) => {
   if (mag >= 6.0) return "#4c1d95";
@@ -156,34 +156,6 @@ const TIERS = [
   { key: "micro",    label: "Micro",    color: "#e0d4fc", min: 0,   range: "Magnitude < 3.0" },
 ];
 
-const filterStyle = (active, color) => ({
-  padding: "5px 10px",
-  borderRadius: "8px",
-  border: `1px solid ${active ? color : "rgba(255,255,255,0.2)"}`,
-  background: active ? `${color}33` : "rgba(180,180,180,0.1)",
-  color: active ? color : "rgba(255,255,255,0.6)",
-  fontSize: "0.75rem",
-  cursor: "pointer",
-  fontFamily: "JetBrains Mono, monospace",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
-  transition: "all 0.2s ease",
-});
-
-const modeStyle = (active) => ({
-  padding: "5px 10px",
-  borderRadius: "8px",
-  border: `1px solid ${active ? "rgba(124,58,237,0.7)" : "rgba(255,255,255,0.2)"}`,
-  background: active ? "rgba(124,58,237,0.35)" : "rgba(180,180,180,0.1)",
-  color: active ? "#a78bfa" : "rgba(255,255,255,0.6)",
-  fontSize: "0.75rem",
-  cursor: "pointer",
-  fontFamily: "JetBrains Mono, monospace",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
-  transition: "all 0.2s ease",
-});
-
 function EarthquakeMap({ quakes = [], mapRef, onSelectQuake, searchedLocation = null }) {
 
   const [mode, setMode] = useState("cluster");
@@ -215,32 +187,24 @@ function EarthquakeMap({ quakes = [], mapRef, onSelectQuake, searchedLocation = 
   return (
     <div className="map-wrapper" style={{ height: "75vh" }}>
 
-      <div style={{
-        position: "absolute",
-        top: 12,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 1000,
-        display: "flex",
-        gap: "6px",
-        alignItems: "center",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        maxWidth: "96%",
-      }}>
+      <div className="map-toolbar">
+        <div className="map-toolbar-bar">
         {TIERS.map(tier => (
           <button
             key={tier.key}
+            className={`map-filter-button${filters[tier.key] ? " active" : ""}`}
+            style={{ "--filter-color": tier.color }}
             onClick={() => toggleFilter(tier.key)}
-            style={filterStyle(filters[tier.key], tier.color)}
+            aria-pressed={filters[tier.key]}
             title={tier.range}
           >
             {tier.label}
           </button>
         ))}
-        <div style={{ width: "1px", height: "20px", background: "rgba(255,255,255,0.15)", margin: "0 4px" }} />
-        <button onClick={() => setMode("cluster")} style={modeStyle(mode === "cluster")}>Cluster</button>
-        <button onClick={() => setMode("heat")}    style={modeStyle(mode === "heat")}>Heatmap</button>
+        <div className="map-toolbar-divider" aria-hidden="true" />
+        <button className={`map-mode-button${mode === "cluster" ? " active" : ""}`} onClick={() => setMode("cluster")} aria-pressed={mode === "cluster"}>Cluster</button>
+        <button className={`map-mode-button${mode === "heat" ? " active" : ""}`} onClick={() => setMode("heat")} aria-pressed={mode === "heat"}>Heatmap</button>
+        </div>
       </div>
 
       <MapContainer
@@ -251,9 +215,11 @@ function EarthquakeMap({ quakes = [], mapRef, onSelectQuake, searchedLocation = 
         maxBoundsViscosity={1.0}
         style={{ height: "100%", width: "100%" }}
       >
+        <div className="map-visual-fallback" aria-hidden="true">Map imagery unavailable · data layers remain visible</div>
         <TileLayer
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
+        <MapControlLabels />
         <MapRefSetter mapRef={mapRef} />
         {mode === "cluster" && <ClusterLayer quakes={filteredQuakes} onSelectQuake={onSelectQuake} />}
         {mode === "heat"    && <HeatLayer    quakes={filteredQuakes} />}

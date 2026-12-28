@@ -31,6 +31,7 @@ function NavIcon({ children }) {
       width="20" height="20" viewBox="0 0 24 24"
       fill="none" stroke="currentColor"
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true"
     >
       {children}
     </svg>
@@ -41,11 +42,6 @@ function Sidebar({ activePage, onNavigate }) {
   return (
     <nav className="sidebar" aria-label="Primary">
       <div className="sidebar-inner">
-        <div className="sidebar-brand">
-          <span className="sidebar-brand-mark">G</span>
-          <span className="sidebar-brand-name">Geoscint</span>
-        </div>
-
         <ul className="sidebar-nav">
           {NAV_ITEMS.map((item) => {
             const isActive = item.key === activePage;
@@ -57,6 +53,8 @@ function Sidebar({ activePage, onNavigate }) {
                   className={`sidebar-link ${item.key}${isActive ? " active" : ""}`}
                   disabled={!isEnabled}
                   aria-current={isActive ? "page" : undefined}
+                  aria-label={item.label}
+                  title={item.label}
                   onClick={() => isEnabled && onNavigate(item.key)}
                 >
                   <span className="sidebar-icon">

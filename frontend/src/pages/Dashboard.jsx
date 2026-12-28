@@ -173,12 +173,7 @@ function Dashboard() {
           </div>
 
           {lastUpdated && (
-            <p style={{
-              textAlign: "right",
-              fontSize: "0.75rem",
-              color: "rgba(255,255,255,0.3)",
-              marginBottom: "10px"
-            }}>
+            <p className="last-updated">
               Last updated: {lastUpdated.toLocaleTimeString()}
             </p>
           )}

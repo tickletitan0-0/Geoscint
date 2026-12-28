@@ -154,34 +154,6 @@ const TIERS = [
   { key: "good",      label: "Good",              color: "#00e400", min: 0,   max: 50 },
 ];
 
-const filterStyle = (active, color) => ({
-  padding: "5px 10px",
-  borderRadius: "8px",
-  border: `1px solid ${active ? color : "rgba(255,255,255,0.2)"}`,
-  background: active ? `${color}28` : "rgba(180,180,180,0.08)",
-  color: active ? color : "rgba(255,255,255,0.55)",
-  fontSize: "0.72rem",
-  cursor: "pointer",
-  fontFamily: "JetBrains Mono, monospace",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
-  transition: "all 0.2s ease",
-});
-
-const modeStyle = (active) => ({
-  padding: "5px 10px",
-  borderRadius: "8px",
-  border: `1px solid ${active ? "rgba(0,207,220,0.7)" : "rgba(255,255,255,0.2)"}`,
-  background: active ? "rgba(0,207,220,0.18)" : "rgba(180,180,180,0.08)",
-  color: active ? "#00cfdc" : "rgba(255,255,255,0.55)",
-  fontSize: "0.75rem",
-  cursor: "pointer",
-  fontFamily: "JetBrains Mono, monospace",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
-  transition: "all 0.2s ease",
-});
-
 function AirQualityMap({ cities = [], mapRef, onSelectCity, searchedLocation = null }) {
   const [mode, setMode] = useState("cluster");
   const [filters, setFilters] = useState({
@@ -215,26 +187,24 @@ function AirQualityMap({ cities = [], mapRef, onSelectCity, searchedLocation = n
 
   return (
     <div className="map-wrapper" style={{ height: "75vh" }}>
-      <div style={{
-        position: "absolute", top: 12, left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 1000,
-        display: "flex", gap: "6px", alignItems: "center",
-        flexWrap: "wrap", justifyContent: "center", maxWidth: "96%",
-      }}>
+      <div className="map-toolbar">
+        <div className="map-toolbar-bar">
         {TIERS.map((tier) => (
           <button
             key={tier.key}
+            className={`map-filter-button${filters[tier.key] ? " active" : ""}`}
+            style={{ "--filter-color": tier.color }}
             onClick={() => toggleFilter(tier.key)}
-            style={filterStyle(filters[tier.key], tier.color)}
+            aria-pressed={filters[tier.key]}
             title={`AQI ${tier.min}–${tier.max === Infinity ? "500+" : tier.max}`}
           >
             {tier.label}
           </button>
         ))}
-        <div style={{ width: "1px", height: "20px", background: "rgba(255,255,255,0.12)", margin: "0 4px" }} />
-        <button onClick={() => setMode("cluster")} style={modeStyle(mode === "cluster")}>Cluster</button>
-        <button onClick={() => setMode("heat")}    style={modeStyle(mode === "heat")}>Heatmap</button>
+        <div className="map-toolbar-divider" aria-hidden="true" />
+        <button className={`map-mode-button${mode === "cluster" ? " active" : ""}`} onClick={() => setMode("cluster")} aria-pressed={mode === "cluster"}>Cluster</button>
+        <button className={`map-mode-button${mode === "heat" ? " active" : ""}`} onClick={() => setMode("heat")} aria-pressed={mode === "heat"}>Heatmap</button>
+        </div>
       </div>
 
       <MapContainer

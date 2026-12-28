@@ -145,10 +145,7 @@ function EarthquakeDashboard() {
             <p>Planetary Intelligence Platform</p>
           </div>
 
-          <p className="hero-glow-subtitle" style={{
-            color: "#a78bfa",
-            textShadow: "0 0 8px rgba(167,139,250,0.8), 0 0 22px rgba(124,58,237,0.55), 0 0 40px rgba(124,58,237,0.3)",
-          }}>
+          <p className="hero-glow-subtitle">
             Seismic Activity Intelligence
           </p>
 
@@ -168,12 +165,7 @@ function EarthquakeDashboard() {
           </div>
 
           {lastUpdated && (
-            <p style={{
-              textAlign: "right",
-              fontSize: "0.75rem",
-              color: "rgba(255,255,255,0.3)",
-              marginBottom: "10px"
-            }}>
+            <p className="last-updated">
               Last updated: {lastUpdated.toLocaleTimeString()}
             </p>
           )}
