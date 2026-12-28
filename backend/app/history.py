@@ -6,6 +6,7 @@ from sqlalchemy import Column, DateTime, Float, Integer, String, delete, func, s
 from sqlalchemy.orm import Session
 
 from app.database import Base, SessionLocal, get_db
+from app.events import record_events
 from app.models.air_quality import AirQuality
 from app.models.earthquake import Earthquake
 from app.models.fire import Fire
@@ -63,6 +64,7 @@ def run_tracked(source, worker):
             status.last_success = now
             count, value = db.execute(select(func.count(key), metric)).one()
             severe_count = db.scalar(select(func.count(key)).where(severe))
+            record_events(db, source)
             db.add(Snapshot(source=source, taken_at=now, count=count, metric=value, severe=severe_count))
         db.add(status)
         db.execute(delete(Snapshot).where(Snapshot.taken_at < now - timedelta(days=RETENTION_DAYS)))

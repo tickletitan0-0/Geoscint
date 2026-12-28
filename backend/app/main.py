@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app.database import Base, engine
+from app.events import router as replay_router
 from app.history import router as history_router, run_tracked
 from app.ingestion.firms_worker import FIRMSWorker
 from app.ingestion.usgs_worker import USGSWorker
@@ -72,6 +73,7 @@ app.include_router(fire_router)
 app.include_router(earthquake_router)
 app.include_router(air_quality_router)
 app.include_router(history_router)
+app.include_router(replay_router)
 
 
 @app.get("/")

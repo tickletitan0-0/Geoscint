@@ -4,6 +4,7 @@ import EarthquakeDashboard from "./pages/EarthquakeDashboard";
 import Sidebar from "./components/Sidebar";
 import { usePlaceAlerts } from "./utils/alerts";
 import Overview from "./pages/Overview";
+import Replay from "./pages/Replay";
 import SavedPlaces from "./pages/SavedPlaces";
 import AirQualityDashboard from "./pages/AirQualityDashboard"
 import "./App.css";
@@ -20,6 +21,7 @@ function App() {
       {activePage === "earthquakes" && <EarthquakeDashboard />}
       {activePage === "air-quality" && <AirQualityDashboard />}
       {activePage === "overview"    && <Overview />}
+      {activePage === "replay"      && <Replay />}
       {activePage === "places"      && <SavedPlaces />}
     </div>
   );
