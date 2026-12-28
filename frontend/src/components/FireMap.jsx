@@ -6,6 +6,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import { BASEMAP } from "../utils/basemap";
+import WindLayer from "./WindLayer";
 import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -485,6 +486,7 @@ function FireMap({ fires = [], mapRef, onSelectFire, searchedLocation = null }) 
         <TileLayer {...BASEMAP} />
         <MapControlLabels />
         <MapRefSetter mapRef={mapRef} />
+        <WindLayer />
         {mode === "cluster" && <ClusterLayer fires={filteredFires} onSelectFire={onSelectFire} />}
         {mode === "heat"    && <HeatLayer    fires={filteredFires} />}
         {searchedLocation && <SearchLocationLayer location={searchedLocation} radiusKm={SEARCH_RADIUS_KM} />}

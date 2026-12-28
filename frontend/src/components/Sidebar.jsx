@@ -23,6 +23,13 @@ const NAV_ITEMS = [
       <path d="M4 8h11a3 3 0 1 0-3-3 M4 13h15a3 3 0 1 1-3 3 M4 18h9a2.5 2.5 0 1 1-2.5 2.5" />
     ),
   },
+  {
+    key: "places",
+    label: "Saved Places",
+    icon: (
+      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11z M12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
+    ),
+  },
 ];
 
 function NavIcon({ children }) {

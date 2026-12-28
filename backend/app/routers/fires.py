@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.auth import require_admin
 from app.models.fire import Fire
 from app.schemas.fire import FireCreate
 from app.services.fire_service import FireService
@@ -12,7 +13,7 @@ router = APIRouter(
 )
 
 
-@router.post("/")
+@router.post("/", dependencies=[Depends(require_admin)])
 def create_fire(
     fire: FireCreate,
     db: Session = Depends(get_db)
@@ -26,7 +27,7 @@ def get_fires(
 ):
     return FireService.get_all_fires(db)
 
-@router.delete("/{fire_id}")
+@router.delete("/{fire_id}", dependencies=[Depends(require_admin)])
 def delete_fire(
     fire_id: int,
     db: Session = Depends(get_db)
